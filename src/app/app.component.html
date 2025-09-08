@@ -1,0 +1,200 @@
+<div class="row container-fluid">
+  <div class="card_bg d-flex gap-3 align-items-center mt-3">
+    <img src="/assets/suppliers.png" alt="" class="supplierImg" />
+    <div>
+      <h5>Supplier Master</h5>
+      <p class="m-0">
+        You can add supplier (Which used to purched) also created ledger for
+        supplier and add opening balance.
+      </p>
+    </div>
+  </div>
+
+  <div class="col-7">
+    <div class="p-3 my-4 border rounded">
+      <form [formGroup]="HotelTemplate" (ngSubmit)="OnSubmit()">
+        <div class="col-6">
+          <label>Code</label>
+          <input
+            type="text"
+            formControlName="code"
+            placeholder="Enter code"
+            class="form-control mt-2"
+            [ngClass]="{
+              'is-invalid':
+                HotelTemplate.get('code')?.invalid &&
+                HotelTemplate.get('code')?.touched
+            }"
+          />
+          @if(HotelTemplate.get('code')?.touched &&
+          HotelTemplate.get('code')?.hasError('required')) {
+          <div class="text-small text-danger">Code is required</div>
+          }
+        </div>
+
+        <div class="col-12 mt-4">
+          <label>Ledger Name</label>
+          <input
+            type="text"
+            formControlName="ledger_name"
+            placeholder="Enter ledger name"
+            class="form-control mt-2"
+            [ngClass]="{
+              'is-invalid':
+                HotelTemplate.get('ledger_name')?.invalid &&
+                HotelTemplate.get('ledger_name')?.touched
+            }"
+          />
+          @if(HotelTemplate.get('ledger_name')?.touched &&
+          HotelTemplate.get('ledger_name')?.hasError('required')) {
+          <div class="text-small text-danger">Ledger name is required</div>
+          }
+        </div>
+
+        <div class="col-12 mt-4">
+          <label>Description</label>
+          <textarea
+            class="form-control mt-2"
+            rows="2"
+            placeholder="Enter description"
+            formControlName="description"
+            [ngClass]="{
+              'is-invalid':
+                HotelTemplate.get('description')?.invalid &&
+                HotelTemplate.get('description')?.touched
+            }"
+          ></textarea>
+          @if(HotelTemplate.get('description')?.touched &&
+          HotelTemplate.get('description')?.hasError('required')) {
+          <div class="text-small text-danger">Description is required</div>
+          }
+        </div>
+
+        <div class="col-12 mt-4">
+          <label>Contact</label>
+          <input
+            type="text"
+            formControlName="contact"
+            placeholder="Enter Contact"
+            maxlength="10"
+            class="form-control mt-2"
+            [ngClass]="{
+              'is-invalid':
+                HotelTemplate.get('contact')?.invalid &&
+                HotelTemplate.get('contact')?.touched
+            }"
+          />
+
+          @if (HotelTemplate.get('contact')?.touched) { @if
+          (HotelTemplate.get('contact')?.hasError('required')) {
+          <div class="text-small text-danger">Contact is required</div>
+          } @if (HotelTemplate.get('contact')?.hasError('pattern')) {
+          <div class="text-small text-danger">Contact must be 10 digits</div>
+          } }
+        </div>
+
+        <div class="row">
+          <div class="col-6 mt-4">
+            <label>Opening Balance</label>
+            <input
+              type="text"
+              formControlName="opening_balance"
+              placeholder="Enter balance"
+              class="form-control mt-2"
+              [ngClass]="{
+                'is-invalid':
+                  HotelTemplate.get('opening_balance')?.invalid &&
+                  HotelTemplate.get('opening_balance')?.touched
+              }"
+            />
+            @if(HotelTemplate.get('opening_balance')?.touched &&
+            HotelTemplate.get('opening_balance')?.hasError('required')) {
+            <div class="text-small text-danger">
+              Opening balance is required
+            </div>
+            }
+          </div>
+
+          <div class="col-4 mt-5">
+            <input
+              type="text"
+              formControlName="balance_type"
+              placeholder="Enter DR/CR"
+              class="form-control mt-2"
+              [ngClass]="{
+                'is-invalid':
+                  HotelTemplate.get('balance_type')?.invalid &&
+                  HotelTemplate.get('balance_type')?.touched
+              }"
+            />
+            @if(HotelTemplate.get('balance_type')?.touched &&
+            HotelTemplate.get('balance_type')?.hasError('required')) {
+            <div class="text-small text-danger">Balance type is required</div>
+            }
+            <ng-select
+              bindLabel="name"
+              bindValue="id"
+              [items]="cars"
+              formControlName="balance_type"
+              placeholder="Select type"
+              [ngClass]="{
+                'is-invalid':
+                  HotelTemplate.controls['balance_type'].invalid &&
+                  HotelTemplate.controls['balance_type'].touched
+              }"
+            >
+            </ng-select>
+          </div>
+        </div>
+
+        <div class="mt-3 d-flex gap-3 border border-black rounded-2 p-3">
+          <button type="button" class="btn btn-outline-secondary">New</button>
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            (click)="onEdit()"
+          >
+            Edit
+          </button>
+          <button type="submit" class="btn btn-outline-secondary">
+            @if(!loading) {
+            <span>{{ isEdit ? "Update" : "Save" }}</span>
+            } @if(loading) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+          </button>
+          <button type="reset" class="btn btn-outline-secondary ms-auto">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-5 p-4">
+    <div class="border border-black rounded-2 p-3">
+      <div class="table-responsive">
+        <table class="table table-bordered table-sm">
+          <thead class="table-light">
+            <tr>
+              <th class="fw-bold">Supplier</th>
+              <th class="fw-bold">Contact</th>
+              <th class="fw-bold">OpenBal</th>
+              <th class="fw-bold">Dr/Cr</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of supplierList; track item) {
+            <tr style="cursor: pointer" (click)="onSupplierClick(item)" >
+              <td>{{ item?.ledger_name || "-" }}</td>
+              <td>{{ item?.contact || "-" }}</td>
+              <td>{{ item?.opening_balance || "-" }}</td>
+              <td>{{ item?.balance_type || "-" }}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
